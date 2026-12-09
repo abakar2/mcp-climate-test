@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+        override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Minimal UI built in code so there's no extra layout-resource step.
@@ -97,11 +97,13 @@ class MainActivity : AppCompatActivity() {
         }
         val connectBtn = Button(this).apply { text = "Connect" }
         val listToolsBtn = Button(this).apply { text = "List tools again" }
+        val testAcBtn = Button(this).apply { text = "Test: AC ON" }
 
         val root = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(connectBtn)
             addView(listToolsBtn)
+            addView(testAcBtn)
             scroll.addView(logView)
             addView(scroll, android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -110,6 +112,22 @@ class MainActivity : AppCompatActivity() {
 
         connectBtn.setOnClickListener { bindToService() }
         listToolsBtn.setOnClickListener { sendToolsList() }
+        testAcBtn.setOnClickListener {
+            val id = requestId.getAndIncrement()
+            val req = JSONObject().apply {
+                put("jsonrpc", "2.0")
+                put("id", id)
+                put("method", "tools/call")
+                put("params", JSONObject().apply {
+                    put("name", "aircondition_turn_on_off")
+                    put("arguments", JSONObject().apply {
+                        put("enable", 1)
+                        put("position", 1)
+                    })
+                })
+            }
+            sendRaw(req.toString())
+        }
     }
 
     private fun bindToService() {
